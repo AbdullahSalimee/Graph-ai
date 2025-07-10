@@ -1,7 +1,30 @@
-<div class="grid h-screen w-screen grid-cols-4 bg-gray-900">
-	<div class="flex h-full w-full border border-r flex-col border-r-gray-700 bg-gray-900 p-2">
+<script>
+	import Graph from '$lib/GRAPH/graph.svelte';
+
+	let inputValue = $state('');
+
+	$inspect(inputValue);
+
+	let Conservations = $state(['']);
+	function addConversation() {
+		if (inputValue.trim()) {
+			Conservations = [...Conservations, inputValue];
+			inputValue = '';
+		}
+	}
+
+		/**
+	 * @param {string} str
+	 */
+		function shortstring(str) {
+		return str.length > 15 ? str.slice(0, 12) + "..." : str;
+	}
+</script>
+
+<div class="chart-wrapper font-display grid h-screen w-screen grid-cols-5">
+	<div class="flex h-full w-full flex-col border border-r border-r-gray-700 bg-gray-900 p-2">
 		<div class="flex w-full justify-between">
-			<div class="flex h-fit w-fit justify-center gap-2 font-display text-gray-300">
+			<div class="font-display flex h-fit w-fit justify-center gap-2 text-gray-300">
 				<img src="./growth.png" alt="" class="h-6 w-6" />
 				Graph-AI
 			</div>
@@ -12,24 +35,39 @@
 			</div>
 		</div>
 
-		<div class="text-gray-300 font-light  text-xl decoration-1 decoration-cyan-300 underline underline-offset-4 p-2 my-4 font-display">
-			Previous Conservations
+		<div class="font-display my-4 p-2 text-xl font-light text-gray-300">Previous Conservations</div>
+
+		<div class="m-2 flex w-fit flex-col gap-2 p-2 text-gray-400">
+			{#each Conservations as convers}
+				<div class="font-display w-full rounded-sm p-2 text-sm hover:bg-gray-700">
+					{shortstring(convers)}
+				</div>{/each}
 		</div>
-<div class="p-2 text-gray-400 gap-2 flex flex-col m-2 w-fit ">
-	<div class="font-display text-sm w-full bg-gray-700 p-2 rounded-sm ">World population graph</div>
-	<div class="font-display text-sm w-full hover:bg-gray-700 p-2 rounded-sm">health graph</div>
-	<div class="font-display text-sm w-full hover:bg-gray-700 p-2 rounded-sm">death by cigrattes graph</div>
-	<div class="font-display text-sm w-full hover:bg-gray-700 p-2 rounded-sm">WCO graph</div>
-	<div class="font-display text-sm w-full hover:bg-gray-700 p-2 rounded-sm">super hero moves graph</div>
-</div>
-
 	</div>
-	<div class="col-span-3 w-full bg-gray-900 grid grid-rows-6">
-<div class="row-span-5 bg-white opacity-10"></div>
-<div>
+	<div class="col-span-4 grid w-full grid-rows-7 bg-gray-900">
+		<Graph />
 
-</div>
-
-
+		<div
+			class="row-span-2 flex h-full w-full items-center justify-center bg-gradient-to-t from-gray-800/90 to-[#000]/0"
+		>
+			<div class="relative mx-auto flex w-full max-w-lg items-center justify-center">
+				<input
+					bind:value={inputValue}
+					type="text"
+					id="aiInput"
+					placeholder=" "
+					class="peer h-14 w-full rounded-xl border border-neutral-300 bg-white px-4 pt-4 text-base text-neutral-900 placeholder-transparent transition-all duration-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+				/>
+				<label
+					for="aiInput"
+					class="absolute top-4 left-4 text-base text-neutral-500 transition-all duration-200 peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:-top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:text-neutral-400 dark:peer-focus:text-blue-400"
+				>
+					Ask your AI anything...
+				</label>
+				<button onclick={addConversation} class="mx-3 w-fit cursor-pointer"
+					><img src="send.png" alt="" class="h-8" /></button
+				>
+			</div>
+		</div>
 	</div>
 </div>

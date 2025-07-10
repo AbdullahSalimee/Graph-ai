@@ -3,8 +3,7 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
   
-
 @theme {
-  --font-display: "Orbitron", sans-serif;
+  --font-display: "Raleway", sans-serif;
 }
 
