@@ -51,11 +51,6 @@
 
 <style>
 
-  .chart-svg {
-    width: 100%;
-    height: 100%;
-
-  }
 
   .wave-path {
     transition: d 0.4s cubic-bezier(0.2, 0.8, 0.4, 1);
@@ -73,21 +68,25 @@
  
 </style>	
 
-<div class="row-span-5 flex flex-col   opacity-70 w-full">
-<div class="w-1/4 mx-auto "> 
+
+<div class="w-full m-2 p-4 md:w-1/2 lg:w-1/4  "> 
   
-  <svg class="chart-svg " viewBox="0 0 600 400" preserveAspectRatio="none">
+  <svg  viewBox="0 0 600 400" preserveAspectRatio="none">
     {#each animatedLines as line}
       <path
         class="wave-path"
         fill={line.color}
-        d={` 
-          M 0,${400 * (1 - line.points[0])}
-          ${line.points.slice(1).map((/** @type {number} */ p,/** @type {number} */ i) => `L ${(i+1)*100},${400 * (1 - p)}`).join(' ')}
-          L ${(line.points.length-1)*100},400
-          L 0,400
-          Z
-        `}
+ d={` 
+  M 0,${400 * (1 - line.points[0])}
+  ${line.points.slice(1).map((p, i) => {
+    const x = ((i + 1) / (line.points.length - 1)) * 600; // full width
+    return `L ${x},${400 * (1 - p)}`;
+  }).join(' ')}
+  L 600,400
+  L 0,400
+  Z
+`}
+
       />
     {/each}
   </svg>
@@ -99,4 +98,3 @@
 
 </div>
 
-</div>

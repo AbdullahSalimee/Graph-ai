@@ -2,17 +2,20 @@
 	import Graph from '$lib/GRAPH/graph.svelte';
 
 	let inputValue = $state('');
-
+    let message = $state('');
 	$inspect(inputValue);
 
-	let Conservations:any = $state([]);
+	let conservations: any = $state([]);
 	function addConversation() {
 		if (inputValue.trim()) {
-			Conservations = [...Conservations, inputValue];
+			conservations = [...conservations, inputValue];
 			inputValue = '';
+			message = 'ok';
+		
 		}
 	}
 
+	$inspect(message);
 	function shortstring(str: any) {
 		return str.length > 15 ? str.slice(0, 12) + '...' : str;
 	}
@@ -21,11 +24,20 @@
 	function close() {
 		icon = 'clicked';
 	}
+
 	$inspect(icon);
+function showsidebar (){
+	icon = '';
+}
+
 </script>
 
-<div class="chart-wrapper font-display grid h-screen w-screen grid-cols-5">
-	<div class="flex h-full w-full flex-col border border-r border-r-gray-700 bg-gray-900 p-2">
+<div class="chart-wrapper font-display grid h-screen w-screen grid-cols-6">
+	<div
+		class={`h-full w-full flex-col border border-r border-r-gray-700 bg-gray-900 p-2 ${icon === 'clicked' ? 'hidden' : 'flex'}`}
+	>
+	
+
 		<div class="flex w-full justify-between">
 			<div class="font-display flex h-fit w-fit justify-center gap-2 text-gray-300">
 				<img src="./growth.png" alt="" class="h-6 w-6" />
@@ -40,21 +52,35 @@
 			</div>
 		</div>
 
-		<div class="font-display my-4 p-2 text-xl font-light text-gray-300">Previous Conservations</div>
+		<div class="font-display my-4 p-2 text-xl font-light text-gray-300">CHATS</div>
 
 		<div class="m-2 flex w-fit flex-col gap-2 p-2 text-gray-400">
-			{#each Conservations as convers}
+			{#each conservations as convers}
 				<div class="font-display w-full rounded-sm p-2 text-sm hover:bg-gray-700">
 					{shortstring(convers)}
 				</div>{/each}
 		</div>
 	</div>
-	<div class="col-span-4 grid w-full grid-rows-7 bg-gray-900">
+	<div
+		class={`grid w-full grid-rows-7 bg-gray-900 ${icon === 'clicked' ? 'col-span-6' : 'col-span-5'}`}
+	>
+
+		
+		{#if icon === 'clicked'}
+			<button onclick={showsidebar} class="invert-100 mx-6 cursor-pointer">
+				<img src="./close.svg" alt="" />
+			</button>
+		{/if}
+		<div class="row-span-5 flex flex-col justify-center items-center opacity-70 w-full">
 		<Graph />
+</div>
 
 		<div
 			class="row-span-2 flex h-full w-full items-center justify-center bg-gradient-to-t from-gray-800/90 to-[#000]/0"
 		>
+
+
+
 			<div class="relative mx-auto flex w-full max-w-lg items-center justify-center">
 				<input
 					bind:value={inputValue}

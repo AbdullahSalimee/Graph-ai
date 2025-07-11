@@ -30,6 +30,10 @@
 		"vite": "^6.2.6"
 	},
 	"dependencies": {
+		"axios": "^1.10.0",
+		"dotenv": "^17.2.0",
+		"node-fetch": "^3.3.2",
+		"openai": "^5.9.0",
 		"svelte-local-storage-store": "^0.6.4"
 	}
 }
