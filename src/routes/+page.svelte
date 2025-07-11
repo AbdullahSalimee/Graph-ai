@@ -1,11 +1,11 @@
-<script>
+<script lang="ts">
 	import Graph from '$lib/GRAPH/graph.svelte';
 
 	let inputValue = $state('');
 
 	$inspect(inputValue);
 
-	let Conservations = $state(['']);
+	let Conservations:any = $state([]);
 	function addConversation() {
 		if (inputValue.trim()) {
 			Conservations = [...Conservations, inputValue];
@@ -13,12 +13,15 @@
 		}
 	}
 
-		/**
-	 * @param {string} str
-	 */
-		function shortstring(str) {
-		return str.length > 15 ? str.slice(0, 12) + "..." : str;
+	function shortstring(str: any) {
+		return str.length > 15 ? str.slice(0, 12) + '...' : str;
 	}
+
+	let icon = $state('');
+	function close() {
+		icon = 'clicked';
+	}
+	$inspect(icon);
 </script>
 
 <div class="chart-wrapper font-display grid h-screen w-screen grid-cols-5">
@@ -31,7 +34,9 @@
 
 			<div class="flex h-fit w-fit gap-2">
 				<img src="arrow.svg" alt="" class="w-4 rotate-90 invert-60" />
-				<img src="./close.svg" alt="" class="invert-60" />
+				<button onclick={close} class="m-0 h-fit w-fit cursor-pointer p-0">
+					<img src="./close.svg" alt="" class="invert-60" />
+				</button>
 			</div>
 		</div>
 
@@ -54,16 +59,10 @@
 				<input
 					bind:value={inputValue}
 					type="text"
-					id="aiInput"
-					placeholder=" "
-					class="peer h-14 w-full rounded-xl border border-neutral-300 bg-white px-4 pt-4 text-base text-neutral-900 placeholder-transparent transition-all duration-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+					placeholder="Ask for a graph from AI"
+					class="peer h-14 w-full rounded-xl border border-neutral-300 bg-white px-4 text-base text-gray-300 transition-all duration-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
 				/>
-				<label
-					for="aiInput"
-					class="absolute top-4 left-4 text-base text-neutral-500 transition-all duration-200 peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:-top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:text-neutral-400 dark:peer-focus:text-blue-400"
-				>
-					Ask your AI anything...
-				</label>
+
 				<button onclick={addConversation} class="mx-3 w-fit cursor-pointer"
 					><img src="send.png" alt="" class="h-8" /></button
 				>
