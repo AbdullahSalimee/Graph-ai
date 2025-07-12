@@ -7,3 +7,26 @@
   --font-display: "Raleway", sans-serif;
 }
 
+/* For WebKit browsers (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 10px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #263453; /* Gray-600 (adjust to your color) */
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #263453; /* Gray-500 (hover effect) */
+}
+
+::-webkit-scrollbar-button {
+  background: #263453; /* Gray-800 (arrow area color) */
+  height: 16px;
+}
+
+::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,..."); /* Custom arrow SVG */
+}
