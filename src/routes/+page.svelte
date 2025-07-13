@@ -3,11 +3,28 @@
 	import Chart from 'chart.js/auto';
 	import Graph from '$lib/GRAPH/graph.svelte';
 
-	
 	let inputValue = $state('');
 	let conservations: { type: 'user' | 'ai'; content: any }[] = $state([]);
 	let icon = $state('');
+	let isLoading = $state(false);
 
+	import { onMount } from 'svelte';
+	let chatContainer: HTMLDivElement;
+
+	// Auto-scroll whenever conservations change
+	$effect(() => {
+		if (chatContainer && conservations.length > 0) {
+			// Double requestAnimationFrame ensures proper timing
+			requestAnimationFrame(() => {
+				requestAnimationFrame(() => {
+					chatContainer.scrollTo({
+						top: chatContainer.scrollHeight,
+						behavior: 'smooth'
+					});
+				});
+			});
+		}
+	});
 
 	async function renderChart(index: number, config: any) {
 		await tick();
@@ -15,16 +32,24 @@
 		const ctx = canvas?.getContext('2d');
 
 		if (ctx && config) {
-			
 			const chartConfig = JSON.parse(JSON.stringify(config));
 			new Chart(ctx, chartConfig);
 		}
 	}
 
-	
 	async function generateChart(userIndex: number) {
 		const userMessage = conservations[userIndex].content;
 		if (!userMessage.trim()) return;
+
+		isLoading = true;
+		// Add temporary loading message
+		conservations = [
+			...conservations,
+			{
+				type: 'ai',
+				content: 'loading'
+			}
+		];
 
 		try {
 			const res = await fetch('/api/openai', {
@@ -38,35 +63,31 @@
 				throw new Error('Invalid API response');
 			}
 
-			// Add AI response with chart data
-			conservations = [
-				...conservations,
-				{
-					type: 'ai',
-					content: data // Store chart config directly
-				}
-			];
+			// Replace loading message with actual data
+			conservations = conservations.map((conv, idx) =>
+				idx === conservations.length - 1 ? { type: 'ai', content: data } : conv
+			);
 
-			// Render immediately after adding
 			await renderChart(conservations.length - 1, data);
 		} catch (err) {
 			console.error('Chart error:', err);
-			// Add error message
-			conservations = [
-				...conservations,
-				{
-					type: 'ai',
-					content: 'Failed to generate chart. Please try again.'
-				}
-			];
+			// Replace loading message with error
+			conservations = conservations.map((conv, idx) =>
+				idx === conservations.length - 1
+					? {
+							type: 'ai',
+							content: 'Failed to generate chart. Please try again.'
+						}
+					: conv
+			);
+		} finally {
+			isLoading = false;
 		}
 	}
 
-	// Modified conversation flow
 	function addConversation() {
-		if (!inputValue.trim()) return;
+		if (!inputValue.trim() || isLoading) return;
 
-		// Add user message
 		conservations = [
 			...conservations,
 			{
@@ -77,8 +98,6 @@
 
 		const userIndex = conservations.length - 1;
 		inputValue = '';
-
-		// Generate chart AFTER adding user message
 		generateChart(userIndex);
 	}
 
@@ -105,12 +124,12 @@
 				Graph-AI
 			</div>
 
-			<div class="flex h-fit w-fit gap-2">
-				<img src="arrow.svg" alt="" class="w-4 rotate-90 invert-60" />
-				<button onclick={close} class="m-0 h-fit w-fit cursor-pointer p-0">
+		
+			
+				<button onclick={close} class="m-0 h-10 cursor-pointer p-0">
 					<img src="./close.svg" alt="" class="invert-60" />
 				</button>
-			</div>
+			
 		</div>
 
 		<div class="font-display my-4 p-2 text-xl font-light text-gray-300">CHATS</div>
@@ -124,38 +143,48 @@
 		</div>
 	</div>
 	<div
-		class={`grid w-full grid-rows-8  bg-gray-900 ${icon === 'clicked' ? 'col-span-6' : 'col-span-5'}`}
+		class={`relative grid w-full grid-rows-8 bg-gray-900 ${icon === 'clicked' ? 'col-span-6' : 'col-span-5'}`}
 	>
 		{#if icon === 'clicked'}
-			<button onclick={showsidebar} class="mx-6 cursor-pointer invert-100">
+			<button 
+				onclick={showsidebar} 
+				class="absolute left-8 top-4 z-10 cursor-pointer invert-100"
+			>
 				<img src="./close.svg" alt="" />
 			</button>
 		{/if}
+	
 		<div
-			class={`row-span-6 flex h-0 min-h-full w-full flex-col overflow-y-auto opacity-90 ${conservations.length === 0 ? 'items-center justify-center' : 'items-start justify-start'}`}
+			bind:this={chatContainer}
+			class={`row-span-6 flex h-0 min-h-full w-full flex-col overflow-y-auto opacity-90 
+  ${conservations.length === 0 ? 'items-center justify-center' : 'items-start justify-start'} 
+  ${icon === 'clicked' ? 'p-8' : ''}
+`}
 		>
 			{#if conservations.length === 0}
 				<Graph />
 			{:else}
 				{#each conservations as conv, i}
+					<!-- Your existing message bubbles -->
 					{#if conv.type === 'user'}
-						<!-- User message bubble -->
 						<div
-							class="relative m-4 mx-4 max-w-80 rounded-lg bg-neutral-900 p-4 break-words text-white"
+							class="relative m-4 mx-4 max-w-80 rounded-lg  bg-neutral-900 p-4 break-words text-white"
 						>
 							{conv.content}
-							<div class="absolute -bottom-2.5 left-4 z-10">
+							<div class="absolute -bottom-2.5  left-4 z-10">
 								<div class="h-4 w-4 rotate-45 bg-neutral-900"></div>
 							</div>
 						</div>
 					{:else}
-						<!-- AI response (graph) -->
-						<div class="mx-auto h-3/4 w-1/2 p-2">
-							{#if typeof conv.content === 'string'}
-								<!-- Error message -->
+						<div class="mx-auto h-fit w-1/2 p-2">
+							{#if conv.content === 'loading'}
+								<div class="flex flex-col items-center justify-center">
+									<div class="loader"></div>
+									<p class="loading-text">Generating your visualization...</p>
+								</div>
+							{:else if typeof conv.content === 'string'}
 								<p class="text-red-500">{conv.content}</p>
 							{:else}
-								<!-- Chart canvas -->
 								<center>
 									<canvas id="myChart-{i}"></canvas>
 								</center>
@@ -163,6 +192,9 @@
 						</div>
 					{/if}
 				{/each}
+
+				<!-- svelte-ignore element_invalid_self_closing_tag -->
+				<div />
 			{/if}
 		</div>
 

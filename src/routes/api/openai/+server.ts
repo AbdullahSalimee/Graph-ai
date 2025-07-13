@@ -4,7 +4,7 @@ import { json } from '@sveltejs/kit';
 import { OPENAI_API_KEY } from '$env/static/private';
 
 const openai = new OpenAI({
-	apiKey: OPENAI_API_KEY // use .env file
+	apiKey: OPENAI_API_KEY 
 });
 
 export async function POST({ request }) {
@@ -16,9 +16,11 @@ export async function POST({ request }) {
 			{
 				role: 'system',
 				content: `
-                You are a data analyst that only returns valid JSON configuration objects for Chart.js.
+        !IMPORTANT always fetch correct data always use two diffternt colours for graph one for border and one as main like black and red.      
+        You are a data analyst that only returns valid JSON configuration objects for Chart.js.
                 Never include explanations or additional text. Just respond with a raw JSON object.
-                The response should follow this exact structure ,also respective to the prompt you have to match colouring of graph:
+                The response should follow this exact structure ,also respective to the prompt you have to match colouring of graph and also add animation on every graph as chart.js
+                :
 
 				use this as exaple and give out same as this in structure but differ from data
               "type": "bar",
@@ -30,8 +32,8 @@ export async function POST({ request }) {
         "label": "CO₂ Emissions (Gt)",
         "data": [25, 26.1, 26.9, 27.5, 28.3, 29, 30.2, 31, 32.1, 33],
         "yAxisID": "y",
-        "backgroundColor": "rgba(54, 162, 235, 0.5)",
-        "borderColor": "rgba(54, 162, 235, 1)",
+        "backgroundColor": "rgba(//any)",
+        "borderColor": "rgba(//any)",
         "borderWidth": 1
       },
       {
@@ -39,8 +41,8 @@ export async function POST({ request }) {
         "label": "Temperature Anomaly (°C)",
         "data": [0.42, 0.44, 0.48, 0.51, 0.49, 0.52, 0.55, 0.59, 0.61, 0.65],
         "yAxisID": "y1",
-        "borderColor": "rgba(255, 99, 132, 1)",
-        "backgroundColor": "rgba(255, 99, 132, 0.2)",
+        "borderColor": "rgba(//any)",
+        "backgroundColor": "rgba(//any)",
         "fill": false,
         "tension": 0.5,
         "pointRadius": 4
@@ -77,7 +79,16 @@ export async function POST({ request }) {
       }
     }
   }
-}   `
+}  
+  
+
+
+
+
+
+
+
+`
 			},
 			{
 				role: 'user',
