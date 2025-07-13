@@ -4,7 +4,7 @@ import { json } from '@sveltejs/kit';
 import { OPENAI_API_KEY } from '$env/static/private';
 
 const openai = new OpenAI({
-	apiKey: OPENAI_API_KEY 
+	apiKey: OPENAI_API_KEY
 });
 
 export async function POST({ request }) {
@@ -16,7 +16,7 @@ export async function POST({ request }) {
 			{
 				role: 'system',
 				content: `
-        !IMPORTANT always fetch correct data always use two diffternt colours for graph one for border and one as main like black and red.      
+        !IMPORTANT Always make the grid lines white for both x and y axes      
         You are a data analyst that only returns valid JSON configuration objects for Chart.js.
                 Never include explanations or additional text. Just respond with a raw JSON object.
                 The response should follow this exact structure ,also respective to the prompt you have to match colouring of graph and also add animation on every graph as chart.js
@@ -80,15 +80,7 @@ export async function POST({ request }) {
     }
   }
 }  
-  
-
-
-
-
-
-
-
-`
+  `
 			},
 			{
 				role: 'user',
@@ -98,7 +90,7 @@ export async function POST({ request }) {
 	});
 
 	let content = response.choices[0].message.content ?? '{}';
-    console.log(content)
+	console.log(content);
 	// try parsing and returning the JSON content
 	try {
 		const chartConfig = JSON.parse(content);
