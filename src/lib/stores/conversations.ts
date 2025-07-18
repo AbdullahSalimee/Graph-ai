@@ -1,4 +1,4 @@
 import { writable } from 'svelte/store';
-export const conversations = writable<Conversation[]>([]);
+export const conversations = writable<Conversation>();
 
 export const selectedConversation = writable<Conversation>();

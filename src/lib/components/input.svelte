@@ -6,7 +6,7 @@
 	let conservations: { type: 'user' | 'ai'; content: any }[] = $state([]);
 	let isLoading = $state(false);
 
-	import { selectedConversation } from '$lib/stores/conversations';
+	import {selectedConversation } from '$lib/stores/conversations';
 
 	async function renderChart(id: string, config: any) {
 		await tick();

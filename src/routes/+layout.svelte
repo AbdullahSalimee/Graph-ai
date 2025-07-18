@@ -17,7 +17,7 @@
 			updatedAt: new Date()
 		}
 
-		$conversations = [conversation];
+		$conversations = conversation;
 		$selectedConversation = conversation;
 	});
 

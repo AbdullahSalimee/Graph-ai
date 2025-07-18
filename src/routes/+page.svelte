@@ -24,7 +24,7 @@
 <div
 	class={`flex h-screen w-full flex-col justify-around bg-gray-900 bg-gradient-to-t from-gray-800/90 to-[#000]/0`}
 >
-	<div bind:this={chatContainer} class={`mx-auto w-3/4 max-h-10/12 overflow-y-auto`}>
+	<div bind:this={chatContainer} class={`mx-auto w-full max-h-10/12 `}>
 		{#if $selectedConversation?.messages.length === 0}
 			<Graph />
 		{:else}

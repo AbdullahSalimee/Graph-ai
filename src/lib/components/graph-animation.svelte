@@ -50,7 +50,7 @@
 </script>
 
 <div class="flex flex-col justify-center items-center " >
-	<div class="m-8 w-3/4 p-4 md:w-1/2 lg:w-1/4">
+	<div class=" w-3/4 md:w-1/2 lg:w-1/4">
 		<svg viewBox="0 0 600 400" preserveAspectRatio="none">
 			{#each animatedLines as line}
 				<path
