@@ -4,45 +4,57 @@ import { json } from '@sveltejs/kit';
 import { OPENAI_API_KEY } from '$env/static/private';
 
 const openai = new OpenAI({
-	apiKey: OPENAI_API_KEY
+  apiKey: OPENAI_API_KEY
 });
 
 export async function POST({ request }) {
-	const { prompt } = await request.json();
+  const { prompt } = await request.json();
 
-	const response = await openai.chat.completions.create({
-		model: 'gpt-3.5-turbo',
-		messages: [
-			{
-				role: 'system',
-				content: `
-        !IMPORTANT Always make the grid lines white for both x and y axes      
-        You are a data analyst that only returns valid JSON configuration objects for Chart.js.
-                Never include explanations or additional text. Just respond with a raw JSON object.
-                The response should follow this exact structure ,also respective to the prompt you have to match colouring of graph and also add animation on every graph as chart.js
-                :
+  const response = await openai.chat.completions.create({
+    model: 'gpt-3.5-turbo',
+    messages: [
+      {
+        role: 'system',
+        content: `
+  ⚠️ Important:
+If the response is long, you must complete it with a valid JSON object.
 
-				use this as exaple and give out same as this in structure but differ from data
-              "type": "bar",
+You are an AI that generates Chart.js configuration JSONs based on user prompts.
+
+🚫 Never include explanations, notes, or extra text — only output a raw JSON object.
+
+✅ Requirements:
+- Follow the exact structure shown below.
+
+
+-chose dark colors for the chart.
+- Add animation to every chart as per Chart.js capabilities.
+- Every time, try to make the chart slightly different in data, style, or structure to avoid repetition.
+- The chart should never be fully opaque; always use some transparency.
+}
+📦 Output Format Example (structure only — no values):
+
+{
+  "type": "bar",
   "data": {
-    "labels": ["2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007", "2008", "2009"],
+    "labels": [/* array of labels */],
     "datasets": [
       {
         "type": "bar",
-        "label": "CO₂ Emissions (Gt)",
-        "data": [25, 26.1, 26.9, 27.5, 28.3, 29, 30.2, 31, 32.1, 33],
+        "label": "/* bar chart label */",
+        "data": [/* bar chart data */],
         "yAxisID": "y",
-        "backgroundColor": "rgba(//any)",
-        "borderColor": "rgba(//any)",
+        "backgroundColor": "rgba(/* your color */)",
+        "borderColor": "rgba(/* your color */)",
         "borderWidth": 1
       },
       {
         "type": "line",
-        "label": "Temperature Anomaly (°C)",
-        "data": [0.42, 0.44, 0.48, 0.51, 0.49, 0.52, 0.55, 0.59, 0.61, 0.65],
+        "label": "/* line chart label */",
+        "data": [/* line chart data */],
         "yAxisID": "y1",
-        "borderColor": "rgba(//any)",
-        "backgroundColor": "rgba(//any)",
+        "borderColor": "rgba(/* your color */)",
+        "backgroundColor": "rgba(/* your color */)",
         "fill": false,
         "tension": 0.5,
         "pointRadius": 4
@@ -55,13 +67,17 @@ export async function POST({ request }) {
       "mode": "index",
       "intersect": false
     },
+    "animation": {
+      "duration": 1000,
+      "easing": "easeOutQuart"
+    },
     "scales": {
       "y": {
         "type": "linear",
         "position": "left",
         "title": {
           "display": true,
-          "text": "CO₂ Emissions (Gigatonnes)"
+          "text": "/* y-axis label */"
         },
         "beginAtZero": true
       },
@@ -70,7 +86,7 @@ export async function POST({ request }) {
         "position": "right",
         "title": {
           "display": true,
-          "text": "Temp Anomaly (°C)"
+          "text": "/* y1-axis label */"
         },
         "beginAtZero": false,
         "grid": {
@@ -79,27 +95,72 @@ export async function POST({ request }) {
       }
     }
   }
-}  
-  `
-			},
-			{
-				role: 'user',
-				content: prompt
-			}
-		]
-	});
-
-	let content = response.choices[0].message.content ?? '{}';
-	console.log(content);
-	// try parsing and returning the JSON content
-	try {
-		const chartConfig = JSON.parse(content);
-		return json(chartConfig);
-	} catch (err) {
-		// fallback if OpenAI returns a stringified JSON or formatting issue
-		return new Response(content, {
-			headers: { 'Content-Type': 'application/json' }
-		});
-	}
 }
-// content: "Create a bar chart with CO₂ Emissions and a line chart for Temperature Anomaly from 2000 to 2009."
+  `
+      },
+      {
+        role: 'user',
+        content: prompt
+      }
+    ]
+  });
+
+  let content = response.choices[0].message.content ?? '{}';
+  console.log(content);
+// Generate ultra-light tinted colors (close to white)
+function randomTintedColor(): string {
+    const hue = Math.floor(Math.random() * 360); // Full spectrum
+    const saturation = 10 + Math.floor(Math.random() * 15); // 30-45% saturation
+    const lightness = 92 + Math.floor(Math.random() * 5); // 82-87% lightness
+    const opacity = 0.7 + Math.random() * 0.2; // 40-60% opacity
+    return `hsla(${hue},${saturation}%,${lightness}%,${opacity.toFixed(2)})`;
+}
+
+// Border uses same color as fill but slightly darker
+function matchingBorder(_: string): string {
+  return 'rgba(0,0,0,1)'; // Solid black
+}
+
+function applySubtleColors(config: any): any {
+    if (config?.data?.datasets) {
+        config.data.datasets.forEach((ds: any) => {
+            if (config.type === 'pie' || config.type === 'doughnut') {
+                if (Array.isArray(ds.data)) {
+                    ds.backgroundColor = ds.data.map(() => randomTintedColor());
+                    ds.borderColor = ds.data.map((_, i) => 
+                        matchingBorder(ds.backgroundColor[i]));
+                    ds.borderWidth = 3;
+                }
+            } else {
+                const fill = randomTintedColor();
+                ds.backgroundColor = fill;
+                ds.borderColor = matchingBorder(fill);
+                ds.borderWidth = 3;
+                if (ds.type === 'line') {
+                    // Extract hsla values and set alpha to 0.15 for fill
+                    const match = fill.match(/hsla\((\d+),\s*(\d+)%?,\s*(\d+)%?,\s*[\d.]+\)/);
+                    if (match) {
+                        const [_, h, s, l] = match;
+                        ds.fill = {
+                            target: 'origin',
+                            above: `hsla(${h},${s}%,${l}%,0.15)`
+                        };
+                    } else {
+                        ds.fill = true; // fallback
+                    }
+                }
+            }
+        });
+    }
+    return config;
+}
+// Usage in the try-catch block
+try {
+    let chartConfig = JSON.parse(content);
+    chartConfig = applySubtleColors(chartConfig);
+    return json(chartConfig);
+} catch (err) {
+    return new Response(content, {
+        headers: { 'Content-Type': 'application/json' }
+    });
+}}

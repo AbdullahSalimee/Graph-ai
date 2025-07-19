@@ -1,157 +1,123 @@
-<script>
-  import { onMount } from 'svelte';
-
-  // Super saturated colors with original speeds
-  const lines = [
-    {
-      id: 1,
-      color: '#0066FF', // Pure electric blue (more saturated)
-      speed: 1.8,
-      amplitude: 0.18,
-      points: [0.3, 0.5, 0.7, 0.4, 0.6, 0.3]
-    },
-    {
-      id: 2,
-      color: '#00FF77', // Neon green (more saturated)
-      speed: 2.4,
-      amplitude: 0.22,
-      points: [0.4, 0.2, 0.5, 0.3, 0.4, 0.6]
-    },
-    {
-      id: 3,
-      color: '#FF5500', // Burning orange (more saturated)
-      speed: 1.5,
-      amplitude: 0.15,
-      points: [0.5, 0.7, 0.6, 0.4, 0.5, 0.7]
-    }
-  ];
-
-  let animatedLines = JSON.parse(JSON.stringify(lines));
-
-  function animate() {
-    const now = Date.now();
-    
-    animatedLines = lines.map(line => {
-      const newPoints = line.points.map((point, i) => {
-        // Original wave motion
-        const wave = Math.sin(now / (800 * line.speed) + i * 0.7) * line.amplitude;
-        return Math.max(0.1, Math.min(0.9, point + wave));
-      });
-      
-      return { ...line, points: newPoints };
-    });
-    
-    requestAnimationFrame(animate);
-  }
-
-  onMount(() => {
-    animate();
-  });
-</script>
-
-<style>
-  .chart-wrapper {
-    position: relative;
-    width: 95vw;
-    max-width: 900px;
-    height: 450px;
-    padding: 2rem;
-    background: #111;
-    border-radius: 16px;
-    box-shadow: 0 0 0 2px #444, 0 8px 30px #000;
-    overflow: hidden;
-  }
-
-  .grid {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background-image:
-      linear-gradient(to top, #333 1px, transparent 1px),
-      linear-gradient(to right, #333 1px, transparent 1px);
-    background-size: 100% calc(100% / 4), calc(100% / 6) 100%;
-    pointer-events: none;
-  }
-
-  .chart-svg {
-    width: 100%;
-    height: 100%;
-    position: relative;
-  }
-
-  .wave-path {
-    transition: d 0.4s cubic-bezier(0.2, 0.8, 0.4, 1);
-    fill-opacity: 0.85; /* Slightly more opaque */
-    stroke: white;
-    stroke-width: 1.5;
-    stroke-opacity: 0.9;
-  }
-
-  /* Added subtle glow effects */
-  .wave-path:nth-child(1) { filter: drop-shadow(0 0 6px #0066FF66); }
-  .wave-path:nth-child(2) { filter: drop-shadow(0 0 6px #00FF7766); }
-  .wave-path:nth-child(3) { filter: drop-shadow(0 0 6px #FF550066); }
-
-  .y-axis {
-    position: absolute;
-    top: 1rem;
-    bottom: 1rem;
-    left: 0;
-    width: 50px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    font-size: 0.8rem;
-    color: #eee;
-    font-weight: bold;
-  }
-
-  .x-axis {
-    position: absolute;
-    bottom: 0;
-    left: 50px;
-    right: 0;
-    height: 25px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.8rem;
-    color: #eee;
-    font-weight: bold;
-  }
-</style>
-
-<div class="chart-wrapper">
-  <div class="grid"></div>
-  <div class="y-axis">
-    <div>100%</div>
-    <div>75%</div>
-    <div>50%</div>
-    <div>25%</div>
-    <div>0%</div>
-  </div>
-  
-  <svg class="chart-svg" viewBox="0 0 600 400" preserveAspectRatio="none">
-    {#each animatedLines as line}
-      <path
-        class="wave-path"
-        fill={line.color}
-        d={`
-          M 0,${400 * (1 - line.points[0])}
-          ${line.points.slice(1).map((p,i) => `L ${(i+1)*100},${400 * (1 - p)}`).join(' ')}
-          L ${(line.points.length-1)*100},400
-          L 0,400
-          Z
-        `}
-      />
-    {/each}
-  </svg>
-  
-  <div class="x-axis">
-    <div>MON</div>
-    <div>TUE</div>
-    <div>WED</div>
-    <div>THU</div>
-    <div>FRI</div>
-    <div>SAT</div>
+<!-- From Uiverse.io by dorian_8749 --> 
+<div class="p-4 min-w-full">
+  <div class="relative">
+    <div
+      class="relative flex flex-col border border-white/10 rounded-xl bg-black"
+    >
+      <div class="overflow-y-auto">
+        <input
+          type="text"
+          style="overflow: hidden; outline: none"
+          class="w-full px-4 py-3 resize-none bg-transparent border-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-white/50 align-top leading-normal min-h-[80px] text-white"
+          placeholder="Ask me anything..."
+        />
+      </div>
+      <div class="h-14">
+        <div
+          class="absolute left-3 right-3 bottom-3 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2">
+            <button
+              class="p-2 text-white/50 hover:text-white transition-colors rounded-lg border border-white/10 hover:border-white/20"
+              aria-label="Attach file"
+              type="button"
+            >
+              <svg
+                class="w-4 h-4"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="2"
+                stroke="currentColor"
+                fill="none"
+                viewBox="0 0 24 24"
+                height="16"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+                ></path>
+              </svg>
+            </button>
+            <button
+              class="p-2 text-white/50 hover:text-white transition-colors rounded-lg border border-white/10 hover:border-white/20"
+              aria-label="Attach web link"
+              type="button"
+            >
+              <svg
+                class="w-4 h-4 text-blue-500"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="2"
+                stroke="currentColor"
+                fill="none"
+                viewBox="0 0 24 24"
+                height="16"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle r="10" cy="12" cx="12"></circle>
+                <path
+                  d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
+                ></path>
+                <path d="M2 12h20"></path>
+              </svg>
+            </button>
+            <button
+              class="p-2 text-white/50 hover:text-white transition-colors rounded-lg border border-white/10 hover:border-white/20"
+              aria-label="Attach Figma link"
+              type="button"
+            >
+              <svg
+                class="w-4 h-4 text-pink-500"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="2"
+                stroke="currentColor"
+                fill="none"
+                viewBox="0 0 24 24"
+                height="16"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"
+                ></path>
+                <path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"></path>
+                <path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"></path>
+                <path
+                  d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"
+                ></path>
+                <path
+                  d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"
+                ></path>
+              </svg>
+            </button>
+          </div>
+          <button
+            class="p-2 transition-colors text-blue-500 hover:text-blue-600"
+            aria-label="Send message"
+            type="button"
+          >
+            <svg
+              class="w-6 h-6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              stroke-width="2"
+              stroke="currentColor"
+              fill="none"
+              viewBox="0 0 24 24"
+              height="24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle r="10" cy="12" cx="12"></circle>
+              <path d="m16 12-4-4-4 4"></path>
+              <path d="M12 16V8"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

@@ -1,25 +1,25 @@
-<script>
+<script lang="ts">
 	import { onMount } from 'svelte';
 
 	// Super saturated colors with original speeds
 	const lines = [
 		{
 			id: 1,
-			color: '#0066FF', // Pure electric blue (more saturated)
+			color: '#ffffff', // Pure electric blue (more saturated)
 			speed: 1.8,
 			amplitude: 0.18,
 			points: [0.3, 0.5, 0.7, 0.4, 0.6, 0.3]
 		},
 		{
 			id: 2,
-			color: '#00FF77', // Neon green (more saturated)
+			color: '#330008c', // Neon green (more saturated)
 			speed: 2.4,
 			amplitude: 0.22,
 			points: [0.4, 0.2, 0.5, 0.3, 0.4, 0.6]
 		},
 		{
 			id: 3,
-			color: '#FF5500', // Burning orange (more saturated)
+			color: '#000000', // Burning orange (more saturated)
 			speed: 0.5,
 			amplitude: 0.15,
 			points: [0.5, 0.2, 0.6, 0.4, 0.5, 0.5]
@@ -49,8 +49,8 @@
 	});
 </script>
 
-<div class="flex flex-col justify-center items-center " >
-	<div class=" w-3/4 md:w-1/2 lg:w-1/4">
+<div class="flex flex-col gap-y-5 items-center " >
+	<div class=" w-3/4  md:w-1/2 lg:w-1/4 ">
 		<svg viewBox="0 0 600 400" preserveAspectRatio="none">
 			{#each animatedLines as line}
 				<path
@@ -60,7 +60,7 @@
 	  M 0,${400 * (1 - line.points[0])}
 	  ${line.points
 			.slice(1)
-			.map((p, i) => {
+			.map((p :any, i :any) => {
 				const x = ((i + 1) / (line.points.length - 1)) * 600; // full width
 				return `L ${x},${400 * (1 - p)}`;
 			})
@@ -74,28 +74,8 @@
 		</svg>
 	</div>
 	
-	<div class=" font-display mx-auto my-auto text-center text-sm md:text-4xl font-extralight text-gray-100">
+	<div class=" font-display  w-1/3 my-auto text-center text-sm md:text-4xl font-extralight text-gray-100">
 		"The Future of Data Visualization – AI-Powered Graphs That Learn, Adapt, and Explain"
 	</div>
 </div>
 
-<style>
-	.wave-path {
-		transition: d 0.4s cubic-bezier(0.2, 0.8, 0.4, 1);
-		fill-opacity: 0.85; /* Slightly more opaque */
-		stroke: white;
-		stroke-width: 1.5;
-		stroke-opacity: 1;
-	}
-
-	/* Added subtle glow effects */
-	.wave-path:nth-child(1) {
-		filter: drop-shadow(0 0 6px #ffffff66);
-	}
-	.wave-path:nth-child(2) {
-		filter: drop-shadow(0 0 6px #00ff7766);
-	}
-	.wave-path:nth-child(3) {
-		filter: drop-shadow(0 0 6px #ff550066);
-	}
-</style>
