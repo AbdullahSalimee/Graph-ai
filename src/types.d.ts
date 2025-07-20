@@ -1,6 +1,6 @@
 interface Message {
     id: string,
-    status: 'loading' | 'success',
+    status: 'loading' | 'error' | 'success',
     from: 'user' | 'ai',
     content: string | any,
 }

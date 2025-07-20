@@ -1,123 +1,71 @@
-<!-- From Uiverse.io by dorian_8749 --> 
-<div class="p-4 min-w-full">
-  <div class="relative">
-    <div
-      class="relative flex flex-col border border-white/10 rounded-xl bg-black"
+<script lang="ts">
+  let apiKey = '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';
+  let responseText = '';
+
+  async function handleFile() {
+    const input = document.getElementById('fileInput') as HTMLInputElement;
+    const file = input?.files?.[0];
+    if (!file) {
+      alert('Please select a file.');
+      return;
+    }
+
+    if (!apiKey.startsWith('sk-')) {
+      alert('Invalid API key');
+      return;
+    }
+
+    const text = await file.text();
+    responseText = '⏳ Sending to GPT...';
+
+    try {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'gpt-4',
+          messages: [
+            { role: 'system', content: 'You are a helpful assistant.' },
+            { role: 'user', content: `Please read this file and and make a graph using chart.js:\n\n${text}` }
+          ]
+        })
+      });
+
+      const data = await res.json();
+      responseText = data.choices?.[0]?.message?.content || '❌ No valid response.';
+    } catch (error) {
+      responseText = '❌ Error contacting OpenAI.';
+      console.error(error);
+    }
+  }
+</script>
+
+<div class="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6">
+  <div class="w-full max-w-xl bg-white p-8 rounded-2xl shadow-lg space-y-6">
+    <h1 class="text-2xl font-bold text-gray-800 text-center">📄 Upload a Text File and Send to GPT-4</h1>
+
+
+
+    <input
+      type="file"
+      id="fileInput"
+      accept="all/* text/*  application/pdf image/* video/* audio/*   application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      class="w-full px-4 py-2 border rounded-md focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+    />
+
+    <button
+      on:click={handleFile}
+      class="w-full bg-blue-600 text-white font-semibold py-2 rounded-md hover:bg-blue-700 transition"
     >
-      <div class="overflow-y-auto">
-        <input
-          type="text"
-          style="overflow: hidden; outline: none"
-          class="w-full px-4 py-3 resize-none bg-transparent border-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-white/50 align-top leading-normal min-h-[80px] text-white"
-          placeholder="Ask me anything..."
-        />
-      </div>
-      <div class="h-14">
-        <div
-          class="absolute left-3 right-3 bottom-3 flex items-center justify-between"
-        >
-          <div class="flex items-center gap-2">
-            <button
-              class="p-2 text-white/50 hover:text-white transition-colors rounded-lg border border-white/10 hover:border-white/20"
-              aria-label="Attach file"
-              type="button"
-            >
-              <svg
-                class="w-4 h-4"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                stroke-width="2"
-                stroke="currentColor"
-                fill="none"
-                viewBox="0 0 24 24"
-                height="16"
-                width="16"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
-                ></path>
-              </svg>
-            </button>
-            <button
-              class="p-2 text-white/50 hover:text-white transition-colors rounded-lg border border-white/10 hover:border-white/20"
-              aria-label="Attach web link"
-              type="button"
-            >
-              <svg
-                class="w-4 h-4 text-blue-500"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                stroke-width="2"
-                stroke="currentColor"
-                fill="none"
-                viewBox="0 0 24 24"
-                height="16"
-                width="16"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <circle r="10" cy="12" cx="12"></circle>
-                <path
-                  d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
-                ></path>
-                <path d="M2 12h20"></path>
-              </svg>
-            </button>
-            <button
-              class="p-2 text-white/50 hover:text-white transition-colors rounded-lg border border-white/10 hover:border-white/20"
-              aria-label="Attach Figma link"
-              type="button"
-            >
-              <svg
-                class="w-4 h-4 text-pink-500"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                stroke-width="2"
-                stroke="currentColor"
-                fill="none"
-                viewBox="0 0 24 24"
-                height="16"
-                width="16"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"
-                ></path>
-                <path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"></path>
-                <path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"></path>
-                <path
-                  d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"
-                ></path>
-                <path
-                  d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"
-                ></path>
-              </svg>
-            </button>
-          </div>
-          <button
-            class="p-2 transition-colors text-blue-500 hover:text-blue-600"
-            aria-label="Send message"
-            type="button"
-          >
-            <svg
-              class="w-6 h-6"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-              stroke-width="2"
-              stroke="currentColor"
-              fill="none"
-              viewBox="0 0 24 24"
-              height="24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle r="10" cy="12" cx="12"></circle>
-              <path d="m16 12-4-4-4 4"></path>
-              <path d="M12 16V8"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
+      🚀 Send to GPT
+    </button>
+
+    <div>
+      <h3 class="text-lg font-semibold text-gray-700 mb-1">Response:</h3>
+      <pre class="bg-gray-100 p-4 rounded-md text-sm max-h-96 overflow-y-auto">{responseText}</pre>
     </div>
   </div>
 </div>

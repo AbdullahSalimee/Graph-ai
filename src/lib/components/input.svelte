@@ -6,7 +6,8 @@
 	let conservations: { type: 'user' | 'ai'; content: any }[] = $state([]);
 	let isLoading = $state(false);
 
-	import {selectedConversation } from '$lib/stores/conversations';
+	let fileselection: HTMLInputElement;
+	import { selectedConversation } from '$lib/stores/conversations';
 
 	async function renderChart(id: string, config: any) {
 		await tick();
@@ -31,7 +32,7 @@
 			...$selectedConversation.messages,
 			{
 				from: 'ai',
-				content: 'loading',
+				content: 'Generating chart...',
 				status: 'loading',
 				id: newMessageId
 			}
@@ -44,28 +45,65 @@
 				body: JSON.stringify({ prompt: userMessage })
 			});
 
-			const data = await res.json();
-			if (!data || typeof data !== 'object' ) {
-				throw new Error('Invalid API response');
-			}
 
+			// new changes
+			if (!res.ok) {
+			throw new Error(`API Error: ${res.status} ${res.statusText}`);
+			
+		}
+
+
+
+			const data = await res.json();
+		
+			console.log(data,"data");
+		//new changes
+		// Check if data is valid and has a type property
+
+if (!data || typeof data !== 'object' || !data.type) {
+			throw new Error('Invalid chart configuration from API');
+		}
+
+
+		// 	if (!data || typeof data !== 'object' || data.message === "Internal Error") {
+		// 		$selectedConversation.messages = [
+		// 	...$selectedConversation.messages,
+		// 	{
+		// 		from: 'ai',
+		// 		content: "Invalid response from API",
+		// 		status: 'error',
+		// 		id: crypto.randomUUID()
+		// 	}
+		// ];
+
+		// 	}
 			// Replace loading message with actual data
 			$selectedConversation.messages = $selectedConversation.messages.map((message) =>
-				newMessageId == message.id ? { ...message, content: data, status:"success" } : message
+				newMessageId == message.id ? { ...message, content: data, status: 'success' } : message
 			);
 
 			await renderChart(newMessageId, data);
 		} catch (err) {
 			console.error('Chart error:', err);
-			// Replace loading message with error
-			conservations = conservations.map((conv, idx) =>
-				idx === conservations.length - 1
-					? {
-							type: 'ai',
-							content: 'Failed to generate chart. Please try again.'
-						}
-					: conv
-			);
+		//new changes
+			$selectedConversation.messages = $selectedConversation.messages.map((message) =>
+			message.id === newMessageId
+				? {
+						...message,
+						content: err instanceof Error ? err.message : 'Failed to generate chart',
+						status: 'error'
+					}
+				: message
+		);
+
+			// conservations = conservations.map((conv, idx) =>
+			// 	idx === conservations.length - 1
+			// 		? {
+			// 				type: 'ai',
+			// 				content: 'Failed to generate chart. Please try again.'
+			// 			}
+			// 		: conv
+			// );
 		} finally {
 			isLoading = false;
 		}
@@ -77,116 +115,141 @@
 		$selectedConversation.messages = [
 			...$selectedConversation.messages,
 			{
-				from:"user",
+				from: 'user',
 				content: inputValue,
-				status:"success",
+				status: 'success',
 				id: crypto.randomUUID()
 			}
 		];
+
+// if ( typeof $selectedConversation.messages === 'object') {
+// 		$selectedConversation.messages = [
+// 			...$selectedConversation.messages,
+// 			{
+// 				from: 'user',
+// 				content: inputValue,
+// 				status: 'loading',
+// 				id: crypto.randomUUID()
+// 			}
+// 		];
+
+// }
 
 		const queryIndex = $selectedConversation.messages.length - 1;
 		inputValue = '';
 		generateChart(queryIndex);
 	}
+
+	async function handleFile() {
+		const file = fileselection?.files?.[0];
+		if (!file) {
+			alert('Please select a file.');
+			return;
+		}
+
+		inputValue = file.name;
+	}
 </script>
 
-
-
-
-<!-- From Uiverse.io by dorian_8749 --> 
 <div class="w-full py-4">
-  <div class="relative max-w-xl w-full mx-auto">
-    <div class="relative flex flex-col bg-black/5">
-      <input
-	  type="text"
-		bind:value={inputValue}
-		onkeydown={(e) => {
-		  if (e.key === 'Enter' && !e.shiftKey) {
-			e.preventDefault();
-			addConversation();
-		  }
-		}}
-        class="w-full  rounded-xl h-14 rounded-b-none px-4 py-3 bg-black text-white placeholder:text-white/50 border-0 outline-none resize-none focus:ring-0 focus:outline-none leading-[1.2]"
-        placeholder="Search the web..."
-        id="ai-input"
-      />
+	<div class="relative mx-auto w-full max-w-xl">
+		<div class="relative flex flex-col bg-black/5">
+			<input
+				type="text"
+				bind:value={inputValue}
+				onkeydown={(e) => {
+					if (e.key === 'Enter' && !e.shiftKey) {
+						e.preventDefault();
+						addConversation();
+					}
+				}}
+				class="h-14 w-full resize-none rounded-xl rounded-b-none border-0 bg-black px-4 py-3 leading-[1.2] text-white outline-none placeholder:text-white/50 focus:ring-0 focus:outline-none"
+				placeholder="Search the web..."
+				id="ai-input"
+			/>
 
-      <div class="h-12 bg-black rounded-b-xl">
-        <div class="absolute left-3 bottom-3 flex items-center gap-2">
-          <label
-            class="cursor-pointer rounded-lg p-2 bg-white/5 hover:bg-white/10"
-          >
-            <input class="hidden" type="file" />
-            <svg
-              class="text-white/40 hover:text-white transition-colors"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-              stroke-width="2"
-              stroke="currentColor"
-              fill="none"
-              viewBox="0 0 24 24"
-              height="16"
-              width="16"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
-              ></path>
-            </svg>
-          </label>
+			<div class="h-12 rounded-b-xl bg-black">
+				<div class="absolute bottom-3 left-3 flex items-center gap-2">
+					<label class="cursor-pointer rounded-lg bg-white/5 p-2 hover:bg-white/10">
+						<input
+							bind:this={fileselection}
+							onchange={handleFile}
+							class="hidden"
+							type="file"
+							id="fileInput"
+							accept="all/* text/*  application/pdf image/* video/* audio/*   application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+						/>
+					
+						<svg
+							class="text-white/40 transition-colors hover:text-white"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							stroke-width="2"
+							stroke="currentColor"
+							fill="none"
+							viewBox="0 0 24 24"
+							height="16"
+							width="16"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+							></path>
+						</svg>
+					</label>
 
-          <button
-            class="rounded-full flex items-center gap-2 px-1.5 py-1 border h-8 cursor-pointer bg-sky-500/15 hover:bg-sky-500/20 border-sky-400 text-sky-500"
-            type="button"
-          >
-            <div class="w-4 h-4 flex items-center justify-center shrink-0">
-              <svg
-                class="text-sky-500"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                stroke-width="2"
-                stroke="currentColor"
-                fill="none"
-                viewBox="0 0 24 24"
-                height="16"
-                width="16"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <circle r="10" cy="12" cx="12"></circle>
-                <path d="M2 12h20"></path>
-                <path
-                  d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
-                ></path>
-              </svg>
-            </div>
-            <span class="text-sm text-sky-500">Search</span>
-          </button>
-        </div>
+					<button
+						class="flex h-8 cursor-pointer items-center gap-2 rounded-full border border-sky-400 bg-sky-500/15 px-1.5 py-1 text-sky-500 hover:bg-sky-500/20"
+						type="button"
+					>
+						<div class="flex h-4 w-4 shrink-0 items-center justify-center">
+							<svg
+								class="text-sky-500"
+								stroke-linejoin="round"
+								stroke-linecap="round"
+								stroke-width="2"
+								stroke="currentColor"
+								fill="none"
+								viewBox="0 0 24 24"
+								height="16"
+								width="16"
+								xmlns="http://www.w3.org/2000/svg"
+							>
+								<circle r="10" cy="12" cx="12"></circle>
+								<path d="M2 12h20"></path>
+								<path
+									d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+								></path>
+							</svg>
+						</div>
+						<span class="text-sm text-sky-500">Search</span>
+					</button>
+				</div>
 
-        <div class="absolute right-3 bottom-3">
-          <!-- svelte-ignore a11y_consider_explicit_label -->
-          <button
-		  onclick={addConversation}
-            class="rounded-lg p-2 bg-white/5 hover:bg-white/10 text-white/40 hover:text-white cursor-pointer transition-colors"
-            type="button"
-          >
-            <svg
-              stroke-linejoin="round"
-              stroke-linecap="round"
-              stroke-width="2"
-              stroke="currentColor"
-              fill="none"
-              viewBox="0 0 24 24"
-              height="16"
-              width="16"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="m22 2-7 20-4-9-9-4Z"></path>
-              <path d="M22 2 11 13"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+				<div class="absolute right-3 bottom-3">
+					<!-- svelte-ignore a11y_consider_explicit_label -->
+					<button
+						onclick={addConversation}
+						class="cursor-pointer rounded-lg bg-white/5 p-2 text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+						type="button"
+					>
+						<svg
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							stroke-width="2"
+							stroke="currentColor"
+							fill="none"
+							viewBox="0 0 24 24"
+							height="16"
+							width="16"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path d="m22 2-7 20-4-9-9-4Z"></path>
+							<path d="M22 2 11 13"></path>
+						</svg>
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>

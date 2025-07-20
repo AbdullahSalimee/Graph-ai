@@ -11,14 +11,16 @@ export async function POST({ request }) {
   const { prompt } = await request.json();
 
   const response = await openai.chat.completions.create({
-    model: 'gpt-3.5-turbo',
+    model: 'gpt-4',
     messages: [
       {
         role: 'system',
         content: `
   ⚠️ Important:
-If the response is long, you must complete it with a valid JSON object.
 
+  Always return a complete and valid JSON object, even if the chart has to be smaller.
+If the response is long, you must complete it with a valid JSON object.
+never retrun anything expect a valid JSON object.
 You are an AI that generates Chart.js configuration JSONs based on user prompts.
 
 🚫 Never include explanations, notes, or extra text — only output a raw JSON object.
