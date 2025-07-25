@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import Graph from '$lib/components/graph-animation.svelte';
 	import Input from '$lib/components/input.svelte';
-	import { selectedConversation ,forFileAttachingImg} from '$lib/stores/conversations';
+	import { selectedConversation } from '$lib/stores/conversations';
 	import BgAnimation from '$lib/components/bg-animation.svelte';
 	let chatContainer: HTMLDivElement;
 
@@ -38,15 +38,18 @@
 				<!-- Your existing message bubbles -->
 				{#if message.from === 'user'}
 					<!-- User message remains unchanged -->
-			
 				
 					<div
-						class="user-message relative m-4 mx-4 max-w-80 rounded-lg bg-neutral-100 p-4 break-words text-black"
+						class="user-message flex items-center gap-2 m-4 mx-4 max-w-80 rounded-lg bg-neutral-100 p-4 break-words text-black"
 					>
-						{message.content}
-						<div class="absolute -bottom-1.5 left-4 z-10">
-							<div class="h-4 w-4 rotate-45 bg-neutral-100"></div>
-						</div>
+					{#if  message.hasAttachment}
+					<img src="./file.png" alt="" class="  w-7">
+					{/if}
+					
+				
+					{message.content}
+					
+					
 					</div>
 				{:else}
 					<!-- AI message -->

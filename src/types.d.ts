@@ -3,6 +3,7 @@ interface Message {
     status: 'loading' | 'error' | 'success',
     from: 'user' | 'ai',
     content: string | any,
+    hasAttachment?: boolean,
 }
 
 interface Conversation {

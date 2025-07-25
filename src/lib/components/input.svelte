@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Chart from 'chart.js/auto';
 	import { tick } from 'svelte';
-	import { selectedConversation, fileContentStore ,forFileAttachingImg } from '$lib/stores/conversations';
+	import { selectedConversation, fileContentStore  } from '$lib/stores/conversations';
 	
 
 	let inputValue = $state('');
@@ -117,18 +117,20 @@ if (!data || typeof data !== 'object' || !data.type) {
 
 	function addConversation() {
 		if (!inputValue.trim() || isLoading) return;
-		
+    
+    const hasFile = $fileContentStore !== '';
+    
+    $selectedConversation.messages = [
+        ...$selectedConversation.messages,
+        {
+            from: 'user',
+            content: inputValue,
+            status: 'success',
+            id: crypto.randomUUID(),
+            hasAttachment: hasFile  // Mark if this message has a file
+        }
 
-		$selectedConversation.messages = [
-			...$selectedConversation.messages,
-			{
-				from: 'user',
-				content: inputValue,
-				status: 'success',
-				id: crypto.randomUUID()
-			}
 
-		
 		];
 
 // if ( typeof $selectedConversation.messages === 'object') {
@@ -148,6 +150,7 @@ if (!data || typeof data !== 'object' || !data.type) {
 		inputValue = '';
 		generateChart(queryIndex);
 		$fileContentStore = '';
+	
 
     if (fileselection) fileselection.value = '';
 	}
@@ -164,7 +167,7 @@ if (!data || typeof data !== 'object' || !data.type) {
 	
 
 		$fileContentStore = await file.text();
-		$forFileAttachingImg = true;
+
 	console.log($fileContentStore);
 		
 	}
