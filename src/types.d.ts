@@ -12,3 +12,5 @@ interface Conversation {
     createdAt: Date,
     updatedAt: Date,
 }
+
+type FileContent = string;

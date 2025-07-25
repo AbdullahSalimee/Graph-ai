@@ -109,57 +109,57 @@ You are an AI that generates Chart.js configuration JSONs based on user prompts.
 
   let content = response.choices[0].message.content ?? '{}';
   console.log(content);
-// Generate ultra-light tinted colors (close to white)
-function randomTintedColor(): string {
-    const hue = Math.floor(Math.random() * 360); // Full spectrum
-    const saturation = 10 + Math.floor(Math.random() * 15); // 30-45% saturation
-    const lightness = 92 + Math.floor(Math.random() * 5); // 82-87% lightness
-    const opacity = 0.7 + Math.random() * 0.2; // 40-60% opacity
-    return `hsla(${hue},${saturation}%,${lightness}%,${opacity.toFixed(2)})`;
-}
 
-// Border uses same color as fill but slightly darker
-function matchingBorder(_: string): string {
-  return 'rgba(0,0,0,1)'; // Solid black
-}
+// function randomTintedColor(): string {
+//     const hue = Math.floor(Math.random() * 360); // Full spectrum
+//     const saturation = 10 + Math.floor(Math.random() * 15); // 30-45% saturation
+//     const lightness = 92 + Math.floor(Math.random() * 5); // 82-87% lightness
+//     const opacity = 0.7 + Math.random() * 0.2; // 40-60% opacity
+//     return `hsla(${hue},${saturation}%,${lightness}%,${opacity.toFixed(2)})`;
+// }
 
-function applySubtleColors(config: any): any {
-    if (config?.data?.datasets) {
-        config.data.datasets.forEach((ds: any) => {
-            if (config.type === 'pie' || config.type === 'doughnut') {
-                if (Array.isArray(ds.data)) {
-                    ds.backgroundColor = ds.data.map(() => randomTintedColor());
-                    ds.borderColor = ds.data.map((_, i) => 
-                        matchingBorder(ds.backgroundColor[i]));
-                    ds.borderWidth = 3;
-                }
-            } else {
-                const fill = randomTintedColor();
-                ds.backgroundColor = fill;
-                ds.borderColor = matchingBorder(fill);
-                ds.borderWidth = 3;
-                if (ds.type === 'line') {
-                    // Extract hsla values and set alpha to 0.15 for fill
-                    const match = fill.match(/hsla\((\d+),\s*(\d+)%?,\s*(\d+)%?,\s*[\d.]+\)/);
-                    if (match) {
-                        const [_, h, s, l] = match;
-                        ds.fill = {
-                            target: 'origin',
-                            above: `hsla(${h},${s}%,${l}%,0.15)`
-                        };
-                    } else {
-                        ds.fill = true; // fallback
-                    }
-                }
-            }
-        });
-    }
-    return config;
-}
+// function matchingBorder(_: string): string {
+//   return 'rgba(0,0,0,1)'; // Solid black
+// }
+
+// function applySubtleColors(config: any): any {
+//     if (config?.data?.datasets) {
+//         config.data.datasets.forEach((ds: any) => {
+//             if (config.type === 'pie' || config.type === 'doughnut') {
+//                 if (Array.isArray(ds.data)) {
+//                     ds.backgroundColor = ds.data.map(() => randomTintedColor());
+//                     ds.borderColor = ds.data.map((_, i) => 
+//                         matchingBorder(ds.backgroundColor[i]));
+//                     ds.borderWidth = 3;
+//                 }
+//             } else {
+//                 const fill = randomTintedColor();
+//                 ds.backgroundColor = fill;
+//                 ds.borderColor = matchingBorder(fill);
+//                 ds.borderWidth = 3;
+//                 if (ds.type === 'line') {
+//                     // Extract hsla values and set alpha to 0.15 for fill
+//                     const match = fill.match(/hsla\((\d+),\s*(\d+)%?,\s*(\d+)%?,\s*[\d.]+\)/);
+//                     if (match) {
+//                         const [_, h, s, l] = match;
+//                         ds.fill = {
+//                             target: 'origin',
+//                             above: `hsla(${h},${s}%,${l}%,0.15)`
+//                         };
+//                     } else {
+//                         ds.fill = true; // fallback
+//                     }
+//                 }
+//             }
+//         });
+//     }
+//     return config;
+// }
 // Usage in the try-catch block
 try {
     let chartConfig = JSON.parse(content);
-    chartConfig = applySubtleColors(chartConfig);
+    // chartConfig = applySubtleColors(chartConfig);
+    chartConfig = chartConfig;
     return json(chartConfig);
 } catch (err) {
     return new Response(content, {

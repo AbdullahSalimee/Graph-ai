@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import Graph from '$lib/components/graph-animation.svelte';
 	import Input from '$lib/components/input.svelte';
-	import { selectedConversation } from '$lib/stores/conversations';
+	import { selectedConversation ,forFileAttachingImg} from '$lib/stores/conversations';
 	import BgAnimation from '$lib/components/bg-animation.svelte';
 	let chatContainer: HTMLDivElement;
 
@@ -38,6 +38,8 @@
 				<!-- Your existing message bubbles -->
 				{#if message.from === 'user'}
 					<!-- User message remains unchanged -->
+			
+				
 					<div
 						class="user-message relative m-4 mx-4 max-w-80 rounded-lg bg-neutral-100 p-4 break-words text-black"
 					>
@@ -63,7 +65,7 @@
 							>
 								<canvas
 									id="myChart-{message.id}"
-									class="block max-h-80 min-h-fit max-w-3xs min-w-fit"
+									class="block max-h-80 min-h-fit"
 								></canvas>
 							</center>
 						{:else if message.status === 'error'}

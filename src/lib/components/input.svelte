@@ -1,13 +1,15 @@
 <script lang="ts">
 	import Chart from 'chart.js/auto';
 	import { tick } from 'svelte';
+	import { selectedConversation, fileContentStore ,forFileAttachingImg } from '$lib/stores/conversations';
+	
 
 	let inputValue = $state('');
 	let conservations: { type: 'user' | 'ai'; content: any }[] = $state([]);
 	let isLoading = $state(false);
+	
 
 	let fileselection: HTMLInputElement;
-	import { selectedConversation } from '$lib/stores/conversations';
 
 	async function renderChart(id: string, config: any) {
 		await tick();
@@ -39,10 +41,14 @@
 		];
 
 		try {
+		const fullprompt = $fileContentStore
+		?`You are analyzing the following data:\n\n${$fileContentStore}\n\nInstruction:\n${userMessage}`
+		:userMessage;
+		
 			const res = await fetch('/api/openai', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ prompt: userMessage })
+				body: JSON.stringify({ prompt: fullprompt })
 			});
 
 
@@ -111,6 +117,7 @@ if (!data || typeof data !== 'object' || !data.type) {
 
 	function addConversation() {
 		if (!inputValue.trim() || isLoading) return;
+		
 
 		$selectedConversation.messages = [
 			...$selectedConversation.messages,
@@ -120,6 +127,8 @@ if (!data || typeof data !== 'object' || !data.type) {
 				status: 'success',
 				id: crypto.randomUUID()
 			}
+
+		
 		];
 
 // if ( typeof $selectedConversation.messages === 'object') {
@@ -138,7 +147,12 @@ if (!data || typeof data !== 'object' || !data.type) {
 		const queryIndex = $selectedConversation.messages.length - 1;
 		inputValue = '';
 		generateChart(queryIndex);
+		$fileContentStore = '';
+
+    if (fileselection) fileselection.value = '';
 	}
+
+
 
 	async function handleFile() {
 		const file = fileselection?.files?.[0];
@@ -147,13 +161,23 @@ if (!data || typeof data !== 'object' || !data.type) {
 			return;
 		}
 
-		inputValue = file.name;
+	
+
+		$fileContentStore = await file.text();
+		$forFileAttachingImg = true;
+	console.log($fileContentStore);
+		
 	}
 </script>
 
 <div class="w-full py-4">
 	<div class="relative mx-auto w-full max-w-xl">
 		<div class="relative flex flex-col bg-black/5">
+			{#if $fileContentStore !== '' }
+			<img src="./file.png" alt="" class="shadow-2xl shadow-amber-50 bg-transparent w-8 h-8 top-3 left-3 brightness-200 animate-pulse absolute cursor-pointer" />
+
+			{/if}
+			
 			<input
 				type="text"
 				bind:value={inputValue}
@@ -163,8 +187,8 @@ if (!data || typeof data !== 'object' || !data.type) {
 						addConversation();
 					}
 				}}
-				class="h-14 w-full resize-none rounded-xl rounded-b-none border-0 bg-black px-4 py-3 leading-[1.2] text-white outline-none placeholder:text-white/50 focus:ring-0 focus:outline-none"
-				placeholder="Search the web..."
+				class={`h-14 w-full resize-none rounded-xl rounded-b-none border-0 bg-black  py-3 leading-[1.2] text-white outline-none placeholder:text-white/50 focus:ring-0 transition-all ease-in-out duration-200 focus:outline-none ${$fileContentStore !== '' ? 'pl-14' :'px-4'}`}
+				placeholder="Search the web"
 				id="ai-input"
 			/>
 
