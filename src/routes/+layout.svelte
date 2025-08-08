@@ -19,10 +19,11 @@
 
 		$conversations = conversation;
 		$selectedConversation = conversation;
+		$inspect($selectedConversation.createdAt);
 	});
 
 	$effect(() => {
-		console.log($selectedConversation);
+		console.log($selectedConversation?.messages[1]);
 	});
 </script>
 <div class="font-display h-screen w-screen flex">	

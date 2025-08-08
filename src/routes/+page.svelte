@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import Graph from '$lib/components/graph-animation.svelte';
 	import Input from '$lib/components/input.svelte';
 	import { selectedConversation } from '$lib/stores/conversations';
 	import BgAnimation from '$lib/components/bg-animation.svelte';
 	let chatContainer: HTMLDivElement;
-
 	$effect(() => {
 		if (chatContainer && $selectedConversation?.messages?.length > 0) {
 			requestAnimationFrame(() => {
@@ -18,8 +16,6 @@
 			});
 		}
 	});
-
-	$inspect($selectedConversation?.messages?.[0]?.status, 'status');
 </script>
 
 <BgAnimation />
@@ -38,18 +34,15 @@
 				<!-- Your existing message bubbles -->
 				{#if message.from === 'user'}
 					<!-- User message remains unchanged -->
-				
+
 					<div
-						class="user-message flex items-center gap-2 m-4 mx-4 max-w-80 rounded-lg bg-neutral-100 p-4 break-words text-black"
+						class="user-message m-4 mx-4 flex max-w-80 items-center gap-2 rounded-lg bg-neutral-100 p-4 break-words text-black"
 					>
-					{#if  message.hasAttachment}
-					<img src="./file.png" alt="" class="  w-7">
-					{/if}
-					
-				
-					{message.content}
-					
-					
+						{#if message.hasAttachment}
+							<img src="./file.png" alt="" class="  w-7" />
+						{/if}
+
+						{message.content}
 					</div>
 				{:else}
 					<!-- AI message -->
@@ -62,14 +55,11 @@
 								</div>
 								<p class="loading-text">Generating your visualization...</p>
 							</div>
-						{:else if message.status === 'success' }
+						{:else if message.status === 'success'}
 							<center
 								class={`rounded-lg bg-[#1A1D23] p-4 shadow-lg ${message.status === 'success' ? 'block' : 'hidden'}`}
 							>
-								<canvas
-									id="myChart-{message.id}"
-									class="block max-h-80 min-h-fit"
-								></canvas>
+								<canvas id="myChart-{message.id}" class="block max-h-80 min-h-fit"></canvas>
 							</center>
 						{:else if message.status === 'error'}
 							<p class="text-red-500">{message.content}</p>

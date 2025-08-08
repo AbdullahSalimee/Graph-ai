@@ -28,7 +28,7 @@
 
 	<div class="font-display my-4 p-2 text-xl font-light text-gray-300">Conversations</div>
 
-	<div class="m-2 flex w-fit flex-col gap-2 p-2 text-gray-400">
+	<div class="m-2 flex  flex-col gap-2 p-2 text-gray-400">
 		{#if $selectedConversation.messages.length === 0}
 			<div class="font-display text-sm text-gray-500">No conversations yet.</div>
 		{:else}
@@ -36,7 +36,7 @@
 
 				
 				<div
-					class="font-display h-fit w-full rounded-sm p-2 text-sm text-ellipsis hover:bg-gray-700"
+					class="font-display text-center m-1 h-fit w rounded-sm bg-sky-600  p-2 text-sm text-ellipsis hover:bg-gray-700"
 				>
 					{truncateMessage(conversation.content)}
 				</div>
