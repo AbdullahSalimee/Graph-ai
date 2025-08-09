@@ -22,7 +22,7 @@ export async function POST({ request }) {
 If the response is long, you must complete it with a valid JSON object.
 never retrun anything expect a valid JSON object.
 You are an AI that generates Chart.js configuration JSONs based on user prompts.
-
+don't give chart data which is not present in chart.js like heatmap or other just make any line or bar relative graph
 🚫 Never include explanations, notes, or extra text — only output a raw JSON object.
 
 ✅ Requirements:
@@ -33,6 +33,8 @@ You are an AI that generates Chart.js configuration JSONs based on user prompts.
 - Add animation to every chart as per Chart.js capabilities.
 - Every time, try to make the chart slightly different in data, style, or structure to avoid repetition.
 - The chart should never be fully opaque; always use some transparency.
+
+
 }
 📦 Output Format Example (structure only — no values):
 
@@ -155,7 +157,7 @@ You are an AI that generates Chart.js configuration JSONs based on user prompts.
 //     }
 //     return config;
 // }
-// Usage in the try-catch block
+// Usage in the try-catch bloc
 try {
     let chartConfig = JSON.parse(content);
     // chartConfig = applySubtleColors(chartConfig);
