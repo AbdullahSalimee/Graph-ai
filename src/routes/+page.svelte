@@ -21,31 +21,26 @@
 <BgAnimation />
 
 <div
-	class={`flex h-screen w-full flex-col justify-around   ${$selectedConversation?.messages.length > 0 ? 'bg-neutral-900/70 ' : 'content-wrapper'}`}
+	class={`flex h-screen w-full flex-col justify-around ${$selectedConversation?.messages.length > 0 ? 'bg-neutral-900/70 ' : 'content-wrapper'}`}
 >
 	<div
 		bind:this={chatContainer}
-		class={`mx-auto  max-h-10/12 w-full ${$selectedConversation?.messages.length > 0 ? 'overflow-y-auto' : ''}`}
+		class={`mx-auto max-h-10/12 w-full ${$selectedConversation?.messages.length > 0 ? 'overflow-y-auto' : ''}`}
 	>
 		{#if $selectedConversation?.messages.length === 0}
 			<Graph />
 		{:else}
 			{#each $selectedConversation?.messages as message, i}
-				<!-- Your existing message bubbles -->
 				{#if message.from === 'user'}
-					<!-- User message remains unchanged -->
-
 					<div
 						class="user-message m-4 mx-4 flex max-w-80 items-center gap-2 rounded-lg bg-neutral-100 p-4 break-words text-black"
 					>
 						{#if message.hasAttachment}
-							<img src="./file.png" alt="" class="  w-7" />
+							<img src="./file.png" alt="" class="w-7" />
 						{/if}
-
 						{message.content}
 					</div>
 				{:else}
-					<!-- AI message -->
 					<div class="bot-message mx-auto h-fit w-1/2 p-2">
 						{#if message.status === 'loading'}
 							<div class="flex flex-col items-center justify-center">
@@ -59,7 +54,11 @@
 							<center
 								class={`rounded-lg bg-[#1A1D23] p-4 shadow-lg ${message.status === 'success' ? 'block' : 'hidden'}`}
 							>
-								<canvas id="myChart-{message.id}" class="block max-h-80 min-h-fit"></canvas>
+								<div
+									id="myChart-{message.id}"
+									class="block "
+									style="height: 100%; width: 100%;"
+								></div>
 							</center>
 						{:else if message.status === 'error'}
 							<p class="text-red-500">{message.content}</p>
