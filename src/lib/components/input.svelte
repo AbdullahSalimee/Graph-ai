@@ -1,12 +1,16 @@
 <script lang="ts">
     import { tick, onMount } from 'svelte';
-    import { selectedConversation, fileContentStore } from '$lib/stores/conversations';
+    import { 
+        selectedConversation, 
+        fileContentStore, 
+        conversations,
+        updateCurrentConversationMessages 
+    } from '$lib/stores/conversations';
 
     let inputValue = $state('');
     let isLoading = $state(false);
     let fileselection: HTMLInputElement;
     let Plotly: any;
-
 
     // Dynamically import Plotly.js in the browser
     onMount(async () => {
@@ -29,20 +33,29 @@
     }
 
     async function generateChart(index: number) {
+        if (!$selectedConversation) return;
+        
         const userMessage = $selectedConversation.messages[index].content;
         if (!userMessage.trim()) return;
 
         isLoading = true;
         const newMessageId = crypto.randomUUID();
-        $selectedConversation.messages = [
+        
+        // Create properly typed message object
+        const loadingMessage: Message = {
+            from: 'ai',
+            content: 'Generating chart...',
+            status: 'loading',
+            id: newMessageId
+        };
+        
+        // Update messages using the store function
+        const updatedMessages = [
             ...$selectedConversation.messages,
-            {
-                from: 'ai',
-                content: 'Generating chart...',
-                status: 'loading',
-                id: newMessageId
-            }
+            loadingMessage
         ];
+        
+        updateCurrentConversationMessages(updatedMessages);
 
         try {
             const fullprompt = $fileContentStore
@@ -66,43 +79,59 @@
                 throw new Error('Invalid chart configuration from API');
             }
 
-            $selectedConversation.messages = $selectedConversation.messages.map((message) =>
-                newMessageId === message.id ? { ...message, content: data, status: 'success' } : message
+            // Update the success message
+            const successMessages = $selectedConversation.messages.map((message) =>
+                newMessageId === message.id ? { 
+                    ...message, 
+                    content: data, 
+                    status: 'success' as const 
+                } : message
             );
-
+            
+            updateCurrentConversationMessages(successMessages);
             await renderChart(newMessageId, data);
         } catch (err) {
             console.error('Chart error:', err);
-            $selectedConversation.messages = $selectedConversation.messages.map((message) =>
+            // Update the error message
+            const errorMessages = $selectedConversation.messages.map((message) =>
                 message.id === newMessageId
                     ? {
                           ...message,
                           content: err instanceof Error ? err.message : 'Failed to generate chart',
-                          status: 'error'
+                          status: 'error' as const
                       }
                     : message
             );
+            
+            updateCurrentConversationMessages(errorMessages);
         } finally {
             isLoading = false;
         }
     }
 
     function addConversation() {
-        if (!inputValue.trim() || isLoading) return;
+        if (!inputValue.trim() || isLoading || !$selectedConversation) return;
 
         const hasFile = $fileContentStore !== '';
-        $selectedConversation.messages = [
+        
+        // Create properly typed message object
+        const userMessage: Message = {
+            from: 'user',
+            content: inputValue,
+            status: 'success',
+            id: crypto.randomUUID(),
+            hasAttachment: hasFile
+        };
+        
+        // Update messages using the store function
+        const updatedMessages = [
             ...$selectedConversation.messages,
-            {
-                from: 'user',
-                content: inputValue,
-                status: 'success',
-                id: crypto.randomUUID(),
-                hasAttachment: hasFile
-            }
+            userMessage
         ];
+        
+        updateCurrentConversationMessages(updatedMessages);
 
-        const queryIndex = $selectedConversation.messages.length - 1;
+        const queryIndex = updatedMessages.length - 1;
         inputValue = '';
         generateChart(queryIndex);
         $fileContentStore = '';
