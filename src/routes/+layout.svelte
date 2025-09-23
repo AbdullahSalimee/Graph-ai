@@ -17,8 +17,8 @@
 
 <div class="font-display h-screen w-screen flex">	
 	
-	{#if $conversations.length > 0}
+	<!-- {#if $conversations.length > 0}
 		<Sidebar />
-	{/if}
+	{/if} -->
 	{@render children()}
 </div>
